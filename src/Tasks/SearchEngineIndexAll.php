@@ -9,8 +9,6 @@ use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\ArrayInput;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObject;
-use SilverStripe\Control\HTTPRequest;
-use SilverStripe\ORM\DB;
 use Sunnysideup\SearchSimpleSmart\Api\SearchEngineDataObjectApi;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObjectToBeIndexed;
 
@@ -41,13 +39,12 @@ class SearchEngineIndexAll extends SearchEngineBaseTask
 
     /**
      * this function runs the SearchEngineRemoveAll task.
-     *
-     * @param HTTPRequest $request
      */
     #[Override]
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
-        $this->runStart($request);
+        $this->polyOutput = $output;
+        $this->runStart($input);
         $classNames = SearchEngineDataObjectApi::searchable_class_names();
         foreach ($classNames as $className => $classTitle) {
             $filter = ['ClassName' => $className];
@@ -92,28 +89,26 @@ class SearchEngineIndexAll extends SearchEngineBaseTask
             }
         }
 
-        DB::alteration_message('==================================', 'created');
-        DB::alteration_message('Delete doubles', 'created');
-        DB::alteration_message('==================================', 'created');
+        $this->flushNow('==================================', 'created');
+        $this->flushNow('Delete doubles', 'created');
+        $this->flushNow('==================================', 'created');
         $obj = SearchEngineClearDataObjectDoubles::create();
         $definition = new InputDefinition($obj->getOptions());
-        $input = new ArrayInput([], $definition);
-        $output = PolyOutput::create(PolyOutput::FORMAT_ANSI);
-        $definition = new InputDefinition($obj->getOptions());
-        $input = new ArrayInput([], $definition);
-        $output = PolyOutput::create(PolyOutput::FORMAT_ANSI);
-        $obj->run($input, $output);
-        DB::alteration_message('==================================', 'created');
-        DB::alteration_message('Delete obsoletes', 'created');
-        DB::alteration_message('==================================', 'created');
+        $subTaskInput = new ArrayInput([], $definition);
+        $exitCode = $obj->run($subTaskInput, $output);
+        if ($exitCode !== Command::SUCCESS) {
+            return $exitCode;
+        }
+        $this->flushNow('==================================', 'created');
+        $this->flushNow('Delete obsoletes', 'created');
+        $this->flushNow('==================================', 'created');
         $obj = SearchEngineClearObsoletes::create();
         $definition = new InputDefinition($obj->getOptions());
-        $input = new ArrayInput([], $definition);
-        $output = PolyOutput::create(PolyOutput::FORMAT_ANSI);
-        $definition = new InputDefinition($obj->getOptions());
-        $input = new ArrayInput([], $definition);
-        $output = PolyOutput::create(PolyOutput::FORMAT_ANSI);
-        $obj->run($input, $output);
+        $subTaskInput = new ArrayInput([], $definition);
+        $exitCode = $obj->run($subTaskInput, $output);
+        if ($exitCode !== Command::SUCCESS) {
+            return $exitCode;
+        }
         $this->runEnd();
         return Command::SUCCESS;
     }

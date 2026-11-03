@@ -93,6 +93,9 @@ class SearchHistoryBrowser extends BuildTask
             ->forTemplate();
 
         $output->writeForHtml((string) $html);
+        $plainText = preg_replace('/<\/(?:h[1-6]|tr|table)>/i', PHP_EOL, (string) $html);
+        $plainText = preg_replace('/<\/td>/i', "\t", $plainText);
+        $output->writeForAnsi(html_entity_decode(strip_tags($plainText), ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, PolyOutput::OUTPUT_RAW);
 
         return Command::SUCCESS;
     }
@@ -100,6 +103,7 @@ class SearchHistoryBrowser extends BuildTask
     public function flushNow($message, $type = '', $bullet = true)
     {
         $this->polyOutput->writeForHtml('<div style="padding: 20px;">' . $message . '</div>');
+        $this->polyOutput->writeForAnsi(strip_tags((string) $message), true, PolyOutput::OUTPUT_RAW);
     }
 
     public function Link()

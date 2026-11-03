@@ -80,8 +80,8 @@ class SearchEngineBaseTask extends BuildTask
     {
         return [
             new InputOption('task-verbose', null, InputOption::VALUE_REQUIRED, 'Task output: on or off', 'on'),
-            new InputOption('limit', null, InputOption::VALUE_REQUIRED, 'Maximum number of items to process', 100000),
-            new InputOption('step', null, InputOption::VALUE_REQUIRED, 'Step size', 10),
+            new InputOption('limit', null, InputOption::VALUE_REQUIRED, 'Maximum number of items to process', $this->limit),
+            new InputOption('step', null, InputOption::VALUE_REQUIRED, 'Step size', $this->step),
             new InputOption('type', null, InputOption::VALUE_REQUIRED, 'Type: history, indexes, or all', ''),
             new InputOption('oldonesonly', null, InputOption::VALUE_REQUIRED, 'on or off', 'off'),
             new InputOption('unindexedonly', null, InputOption::VALUE_REQUIRED, 'on or off', 'off'),
@@ -115,7 +115,8 @@ class SearchEngineBaseTask extends BuildTask
     {
         if ($this->verbose) {
             if ($bullet) {
-                $this->polyOutput->writeForHtml($message);
+                $this->polyOutput->writeForHtml((string) $message, true);
+                $this->polyOutput->writeForAnsi(strip_tags((string) $message), true, PolyOutput::OUTPUT_RAW);
             } else {
                 $this->polyOutput->writeln(strip_tags((string) $message));
             }
@@ -134,11 +135,11 @@ class SearchEngineBaseTask extends BuildTask
         //20 minutes
         Environment::increaseTimeLimitTo(7200);
 
-        $this->flushNow('<h2>Starting</h2>', false);
-
         if ($input->getOption('task-verbose') !== null) {
             $this->verbose = 'on' === $input->getOption('task-verbose');
         }
+
+        $this->flushNow('<h2>Starting</h2>', false);
 
         if ($input->getOption('limit')) {
             $this->limit = (int) $input->getOption('limit');

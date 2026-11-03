@@ -6,7 +6,6 @@ use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
-use SilverStripe\Control\HTTPRequest;
 use Sunnysideup\SearchSimpleSmart\Api\SearchEngineDataObjectApi;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObject;
 
@@ -37,13 +36,12 @@ class SearchEngineSetSortDate extends SearchEngineBaseTask
 
     /**
      * this function runs the SearchEngineUpdateSearchIndex task.
-     *
-     * @param null|HTTPRequest $request
      */
     #[Override]
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
-        $this->runStart($request);
+        $this->polyOutput = $output;
+        $this->runStart($input);
         SearchEngineDataObjectApi::start_indexing_mode();
         $count = SearchEngineDataObject::get()->count();
         $sort = false;

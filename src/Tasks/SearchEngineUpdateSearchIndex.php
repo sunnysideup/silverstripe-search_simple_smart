@@ -23,7 +23,7 @@ class SearchEngineUpdateSearchIndex extends SearchEngineBaseTask
      *
      * @var string
      */
-    protected static string $description = 'Updates all the search indexes. Boolean GET parameter available: ?oldonesonly';
+    protected static string $description = 'Updates all the search indexes. Use the oldonesonly option (on or off) to restrict indexing to older queued objects.';
 
     /**
      * Set a custom url segment (to follow dev/tasks/).

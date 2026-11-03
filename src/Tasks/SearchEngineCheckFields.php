@@ -105,7 +105,8 @@ class SearchEngineCheckFields extends BuildTask
     {
         if ($this->verbose) {
             if ($bullet) {
-                $this->polyOutput->writeForHtml($message);
+                $this->polyOutput->writeForHtml((string) $message, true);
+                $this->polyOutput->writeForAnsi(strip_tags((string) $message), true, PolyOutput::OUTPUT_RAW);
             } else {
                 $this->polyOutput->writeln(strip_tags((string) $message));
             }

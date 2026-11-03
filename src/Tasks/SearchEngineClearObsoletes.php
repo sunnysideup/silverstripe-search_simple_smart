@@ -6,7 +6,6 @@ use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
-use SilverStripe\Control\HTTPRequest;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObject;
 
 class SearchEngineClearObsoletes extends SearchEngineBaseTask
@@ -36,14 +35,13 @@ class SearchEngineClearObsoletes extends SearchEngineBaseTask
 
     /**
      * this function runs the SearchEngineRemoveAll task.
-     *
-     * @param HTTPRequest $request
      */
     #[Override]
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
         //set basics
-        $this->runStart($request);
+        $this->polyOutput = $output;
+        $this->runStart($input);
         $count = SearchEngineDataObject::get()->count();
         $sort = false;
         if ($count > $this->limit) {

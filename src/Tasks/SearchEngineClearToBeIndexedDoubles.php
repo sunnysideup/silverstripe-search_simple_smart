@@ -6,7 +6,6 @@ use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
-use SilverStripe\Control\HTTPRequest;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObject;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObjectToBeIndexed;
 
@@ -37,14 +36,13 @@ class SearchEngineClearToBeIndexedDoubles extends SearchEngineBaseTask
 
     /**
      * this function runs the SearchEngineRemoveAll task.
-     *
-     * @param HTTPRequest $request
      */
     #[Override]
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
         //set basics
-        $this->runStart($request);
+        $this->polyOutput = $output;
+        $this->runStart($input);
         $count = SearchEngineDataObjectToBeIndexed::get()
             ->count()
         ;

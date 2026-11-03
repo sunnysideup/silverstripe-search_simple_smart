@@ -6,7 +6,6 @@ use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
-use SilverStripe\Control\HTTPRequest;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineKeyword;
 
 class SearchEngineSpecialKeywords extends SearchEngineBaseTask
@@ -42,14 +41,12 @@ class SearchEngineSpecialKeywords extends SearchEngineBaseTask
 
     /**
      * this function runs the SearchEngineRemoveAll task.
-     *
-     * @param HTTPRequest $request
      */
     #[Override]
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
-        header('Content-Type: text/html; charset=utf-8');
-        $this->runStart($request);
+        $this->polyOutput = $output;
+        $this->runStart($input);
         $count = SearchEngineKeyword::get()->count();
         if ($count > $this->limit) {
             $count = $this->limit;
