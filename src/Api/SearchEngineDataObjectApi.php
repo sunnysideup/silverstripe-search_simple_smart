@@ -69,7 +69,9 @@ class SearchEngineDataObjectApi
 
     public static function end_indexing_mode()
     {
-        Versioned::set_stage(self::$_original_mode);
+        if (self::$_original_mode) {
+            Versioned::set_stage(self::$_original_mode);
+        }
     }
 
     /**

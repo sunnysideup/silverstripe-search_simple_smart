@@ -79,7 +79,7 @@ class SearchEngineBaseTask extends BuildTask
     public function getOptions(): array
     {
         return [
-            new InputOption('verbose', null, InputOption::VALUE_REQUIRED, 'on or off', 'on'),
+            new InputOption('task-verbose', null, InputOption::VALUE_REQUIRED, 'Task output: on or off', 'on'),
             new InputOption('limit', null, InputOption::VALUE_REQUIRED, 'Maximum number of items to process', 100000),
             new InputOption('step', null, InputOption::VALUE_REQUIRED, 'Step size', 10),
             new InputOption('type', null, InputOption::VALUE_REQUIRED, 'Type: history, indexes, or all', ''),
@@ -136,8 +136,8 @@ class SearchEngineBaseTask extends BuildTask
 
         $this->flushNow('<h2>Starting</h2>', false);
 
-        if ($input->getOption('verbose') !== null) {
-            $this->verbose = 'on' === $input->getOption('verbose');
+        if ($input->getOption('task-verbose') !== null) {
+            $this->verbose = 'on' === $input->getOption('task-verbose');
         }
 
         if ($input->getOption('limit')) {
