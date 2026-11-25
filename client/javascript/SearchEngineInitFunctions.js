@@ -361,7 +361,7 @@ var SearchEngineInitFunctions = {
         event.preventDefault()
         var id = jQuery(this).parents(SearchEngineInitFunctions.resultItemSelector).attr(SearchEngineInitFunctions.dataObjectAttributeIdentifier)
         var link = jQuery(this).attr('href')
-        var betterURL = jQuery('base').attr('href') + 'searchenginerecordclick/add/' + id + '/?finaldestination=' + encodeURIComponent(link)
+        var betterURL = jQuery('base').attr('href').replace(/\/?$/, '/') + 'searchenginerecordclick/add/' + id + '/?finaldestination=' + encodeURIComponent(link)
         window.location.href = betterURL
         return false
       }
