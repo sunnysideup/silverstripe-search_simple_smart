@@ -401,12 +401,10 @@ class SearchEngineFullContent extends DataObject
                     }
 
                     $keywordObject = SearchEngineKeyword::add_keyword($keyword, $runClean = false);
-                    if (! isset($fullArray[$keywordObject->ID])) {
-                        $fullArray[$keywordObject->ID] = [
-                            'Object' => $keywordObject,
-                            'Count' => 0,
-                        ];
-                    }
+                    $fullArray[$keywordObject->ID] ??= [
+                        'Object' => $keywordObject,
+                        'Count' => 0,
+                    ];
 
                     ++$fullArray[$keywordObject->ID]['Count'];
                 }

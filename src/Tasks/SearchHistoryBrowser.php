@@ -95,6 +95,7 @@ class SearchHistoryBrowser extends BuildTask
         $output->writeForHtml((string) $html);
         $plainText = preg_replace('/<\/(?:h[1-6]|tr|table)>/i', PHP_EOL, (string) $html);
         $plainText = preg_replace('/<\/td>/i', "\t", $plainText);
+
         $output->writeForAnsi(html_entity_decode(strip_tags($plainText), ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, PolyOutput::OUTPUT_RAW);
 
         return Command::SUCCESS;

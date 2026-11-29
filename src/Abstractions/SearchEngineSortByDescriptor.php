@@ -90,7 +90,7 @@ abstract class SearchEngineSortByDescriptor
     {
         $array = $this->getSqlSortArray($sortProviderValues);
 
-        return ! (is_array($array) && [] !== $array);
+        return !is_array($array) || [] === $array;
     }
 
     /**
@@ -134,9 +134,7 @@ abstract class SearchEngineSortByDescriptor
             $newArray = [];
             $array = $objects->Map('ID', 'DataObjectClassName')->toArray();
             foreach ($classGroups as $key => $classGroupGroup) {
-                if (! isset($classGroupCounts[$key])) {
-                    $classGroupCounts[$key] = 0;
-                }
+                $classGroupCounts[$key] ??= 0;
 
                 foreach ($array as $id => $className) {
                     if (in_array($className, $classGroupGroup, true)) {

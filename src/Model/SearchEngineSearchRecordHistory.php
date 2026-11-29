@@ -198,7 +198,7 @@ class SearchEngineSearchRecordHistory extends DataObject
     public static function register_click($item)
     {
         $obj = self::get_latest_search();
-        if ($obj && ($item instanceof SearchEngineDataObject)) {
+        if ($obj instanceof \Sunnysideup\SearchSimpleSmart\Model\SearchEngineSearchRecordHistory && ($item instanceof SearchEngineDataObject)) {
             $obj->ClickedOnDataObjectClassName = $item->DataObjectClassName;
             $obj->ClickedOnDataObjectID = $item->DataObjectID;
             $obj->write();

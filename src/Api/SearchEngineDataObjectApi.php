@@ -148,7 +148,7 @@ class SearchEngineDataObjectApi
     public static function remove(DataObject $obj)
     {
         $item = self::find_or_make($obj, $doNotMake = true);
-        if ($item && $item->exists()) {
+        if ($item instanceof SearchEngineDataObject && $item->exists()) {
             $item->delete();
         }
     }

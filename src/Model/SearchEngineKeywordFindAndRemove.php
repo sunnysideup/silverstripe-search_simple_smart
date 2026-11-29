@@ -133,11 +133,8 @@ class SearchEngineKeywordFindAndRemove extends DataObject
      */
     public static function is_listed($keyword)
     {
-        if (! isset(self::$_is_listed[$keyword])) {
-            self::$_is_listed[$keyword] =
-            (bool) self::get()
-                ->filter(['Keyword' => $keyword])->count();
-        }
+        self::$_is_listed[$keyword] ??= (bool) self::get()
+            ->filter(['Keyword' => $keyword])->count();
 
         return self::$_is_listed[$keyword];
     }

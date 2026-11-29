@@ -578,9 +578,7 @@ class SearchEngineCoreSearchMachine implements SearchEngineCoreMachineProvider
         $this->endTimeForRun = microtime(true);
         $this->keywordArray = [];
         foreach ($this->searchRecord->SearchEngineKeywords() as $keyword) {
-            if (! isset($this->keywordArray[$keyword->KeywordPosition])) {
-                $this->keywordArray[$keyword->KeywordPosition] = [];
-            }
+            $this->keywordArray[$keyword->KeywordPosition] ??= [];
 
             $this->keywordArray[$keyword->KeywordPosition][] = $keyword->Keyword;
         }

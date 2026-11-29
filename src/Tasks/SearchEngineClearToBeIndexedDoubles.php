@@ -66,9 +66,7 @@ class SearchEngineClearToBeIndexedDoubles extends SearchEngineBaseTask
                 $obj->delete();
             } else {
                 $this->flushNow('.');
-                if (! isset($test[$foreignID])) {
-                    $test[$foreignID] = [];
-                }
+                $test[$foreignID] ??= [];
             }
 
             $test[$foreignID][$id] = $id;

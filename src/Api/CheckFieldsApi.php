@@ -331,12 +331,6 @@ class CheckFieldsApi
     protected function isBaseClass(string $className): bool
     {
         $ancestors = array_reverse(ClassInfo::ancestry($className));
-        foreach (array_values($ancestors) as $key => $className) {
-            if ($key === 1 && $className === DataObject::class) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_values($ancestors), fn($className, $key) => $key === 1 && $className === DataObject::class);
     }
 }

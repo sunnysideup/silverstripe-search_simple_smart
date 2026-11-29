@@ -206,9 +206,7 @@ class SearchEngineKeyword extends DataObject implements Flushable
             self::clean_keyword($keyword);
         }
 
-        if (! isset(self::$_keyword_cache_request_count[$keyword])) {
-            self::$_keyword_cache_request_count[$keyword] = 0;
-        }
+        self::$_keyword_cache_request_count[$keyword] ??= 0;
 
         ++self::$_keyword_cache_request_count[$keyword];
         if (! isset(self::$_keyword_cache[$keyword])) {
@@ -258,9 +256,7 @@ class SearchEngineKeyword extends DataObject implements Flushable
      */
     public static function clean_keyword($keyword)
     {
-        if (! isset(self::$_clean_keyword_cache[$keyword])) {
-            self::$_clean_keyword_cache[$keyword] = SearchEngineFullContent::clean_content($keyword);
-        }
+        self::$_clean_keyword_cache[$keyword] ??= SearchEngineFullContent::clean_content($keyword);
 
         return self::$_clean_keyword_cache[$keyword];
     }

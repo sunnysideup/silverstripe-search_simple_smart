@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\SearchSimpleSmart\Extensions;
 
+use SilverStripe\Forms\FormField;
 use SilverStripe\Core\Extension;
 use DNADesign\Elemental\Models\BaseElement;
 use Exception;
@@ -185,7 +186,7 @@ class SearchEngineMakeSearchable extends Extension
             return;
         }
 
-        if ((SiteConfig::current_site_config()->SearchEngineDebug || Permission::check('SEARCH_ENGINE_ADMIN')) && $fields->fieldByName('Root')) {
+        if ((SiteConfig::current_site_config()->SearchEngineDebug || Permission::check('SEARCH_ENGINE_ADMIN')) && $fields->fieldByName('Root') instanceof FormField) {
             $fields->findOrMakeTab('Root.Main');
             $fields->removeFieldFromTab('Root.Main', 'SearchEngineDataObjectID');
             if (! $owner->hasMethod('getSettingsFields')) {
@@ -338,7 +339,7 @@ class SearchEngineMakeSearchable extends Extension
     {
         $owner = $this->getOwner();
         $item = SearchEngineDataObjectApi::find_or_make($owner, $doNotMake = true);
-        if ($item && $item->exists()) {
+        if ($item instanceof SearchEngineDataObject && $item->exists()) {
             $item->delete();
         }
     }
@@ -397,7 +398,7 @@ class SearchEngineMakeSearchable extends Extension
     {
         $owner = $this->getOwner();
         $item = SearchEngineDataObjectApi::find_or_make($owner, false);
-        if ($item && $item->exists()) {
+        if ($item instanceof SearchEngineDataObject && $item->exists()) {
             return $item->SearchEngineIsIndexed();
         }
 

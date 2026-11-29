@@ -59,9 +59,7 @@ class SearchEngineFilterForClassNameAndIDs extends SearchEngineFilterForDescript
             $preFilter = [];
             foreach ($ids as $position => $id) {
                 $className = $classNames[$position];
-                if (! isset($preFilter[$className])) {
-                    $preFilter[$className] = [];
-                }
+                $preFilter[$className] ??= [];
 
                 $preFilter[$className][$id] = $id;
             }

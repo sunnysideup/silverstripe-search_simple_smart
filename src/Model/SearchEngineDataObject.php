@@ -449,9 +449,8 @@ class SearchEngineDataObject extends DataObject
         $sourceObject = $this->SourceObject();
         if ($sourceObject instanceof DataObject) {
             return $sourceObject->SearchEngineExcludeFromIndex();
-        } else {
-            return true;
         }
+        return true;
     }
 
     //############################################
@@ -494,7 +493,7 @@ class SearchEngineDataObject extends DataObject
             'DataObjectClassName'
         );
         $object = $this->SourceObject();
-        if ($object && $object->hasMethod('CMSEditLink')) {
+        if ($object instanceof DataObject && $object->hasMethod('CMSEditLink')) {
             $fields->addFieldToTab(
                 'Root.Main',
                 ReadonlyField::create(
@@ -505,7 +504,7 @@ class SearchEngineDataObject extends DataObject
             );
         }
 
-        if ($object && ($object->hasMethod('Link'))) {
+        if ($object instanceof DataObject && ($object->hasMethod('Link'))) {
             $fields->addFieldToTab(
                 'Root.Main',
                 ReadonlyField::create(

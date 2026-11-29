@@ -200,7 +200,7 @@ class SearchEngineDataObjectToBeIndexed extends DataObject
      */
     public static function add(SearchEngineDataObject $searchEngineDataObject, $alsoIndex = true)
     {
-        if ($searchEngineDataObject && $searchEngineDataObject->exists()) {
+        if ($searchEngineDataObject instanceof SearchEngineDataObject && $searchEngineDataObject->exists()) {
             if (! isset(self::$_cache_for_items[$searchEngineDataObject->ID])) {
                 $fieldArray = [
                     'SearchEngineDataObjectID' => $searchEngineDataObject->ID,
@@ -240,7 +240,7 @@ class SearchEngineDataObjectToBeIndexed extends DataObject
 
         if ($searchEngineDataObject && $searchEngineDataObject->exists() && $searchEngineDataObject instanceof SearchEngineDataObject) {
             $sourceObject = $searchEngineDataObject->SourceObject();
-            if ($sourceObject && $sourceObject->exists() && $sourceObject->SearchEngineExcludeFromIndex() !== true) {
+            if ($sourceObject instanceof DataObject && $sourceObject->exists() && $sourceObject->SearchEngineExcludeFromIndex() !== true) {
                 $sourceObject->doSearchEngineIndex($searchEngineDataObject);
                 $this->Completed = 1;
                 $this->write();

@@ -213,9 +213,7 @@ class FasterIDLists
                 ++$currentRangeKey;
             }
 
-            if (! isset($ranges[$currentRangeKey])) {
-                $ranges[$currentRangeKey] = [];
-            }
+            $ranges[$currentRangeKey] ??= [];
 
             $ranges[$currentRangeKey][$id] = $id;
             $lastOne = $id;

@@ -87,9 +87,7 @@ class SearchEngineMakeSearchableApi
      */
     public static function search_engine_rel_fields($object, $relType): array
     {
-        if (! isset(self::$_array_of_relations[$object->ClassName])) {
-            self::$_array_of_relations[$object->ClassName] = [];
-        }
+        self::$_array_of_relations[$object->ClassName] ??= [];
 
         if (! isset(self::$_array_of_relations[$object->ClassName][$relType])) {
             $value = Config::inst()->get($object->ClassName, $relType);
