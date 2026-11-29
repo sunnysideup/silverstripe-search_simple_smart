@@ -4,6 +4,7 @@ namespace Sunnysideup\SearchSimpleSmart\Control;
 
 use Page;
 use SilverStripe\Control\Controller;
+use SilverStripe\Core\Convert;
 use Sunnysideup\SearchSimpleSmart\Core\SearchEngineCoreSearchMachine;
 
 class TestKeywordSearch extends Controller
@@ -16,14 +17,14 @@ class TestKeywordSearch extends Controller
 
     public function index()
     {
-        if (! empty($_GET['q'])) {
+        if (! empty($_GET['q']) && is_string($_GET['q'])) {
             $keywords = $_GET['q'];
         } else {
             $page = Page::get()->orderBy('RAND()')->first();
             $keywords = strtok($page->Title, ' ');
         }
 
-        echo '<h2>search for (?q=...): ' . $keywords . '</h2>';
+        echo '<h2>search for (?q=...): ' . Convert::raw2xml($keywords) . '</h2>';
         $obj = (SearchEngineCoreSearchMachine::create());
         $searchList = $obj
             ->setDebug(true)
@@ -36,7 +37,7 @@ class TestKeywordSearch extends Controller
         var_dump($searchList->Count());
         echo '<h2>Results</h2>';
         foreach ($searchList as $item) {
-            echo '<li>' . $item->title . ' - ' . $item->ID . '</li>';
+            echo '<li>' . Convert::raw2xml((string) $item->title) . ' - ' . (int) $item->ID . '</li>';
         }
     }
 }

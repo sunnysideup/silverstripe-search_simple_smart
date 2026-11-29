@@ -25,13 +25,20 @@ class SearchEngineRecordClick extends Controller
         if ($itemID !== 0) {
             $item = SearchEngineDataObject::get()->byID($itemID);
             if ($item) {
-                SearchEngineSearchRecordHistory::register_click($item);
+                $sourceObject = $item->SourceObject();
+                if ($sourceObject && $sourceObject->hasMethod('Link') && $sourceObject->Link()) {
+                    SearchEngineSearchRecordHistory::register_click($item);
 
-                return $this->redirect($item->SourceObject()->Link());
+                    return $this->redirect($sourceObject->Link());
+                }
             }
         }
 
-        $url = empty($_GET['finaldestination']) ? '404' : $_GET['finaldestination'];
+        // only ever redirect to this site: anything else would be an open redirect.
+        $url = $request->getVar('finaldestination');
+        if (! is_string($url) || $url === '' || ! Director::is_site_url($url)) {
+            $url = '404';
+        }
 
         return $this->redirect(Director::absoluteURL($url));
     }

@@ -5,6 +5,7 @@ namespace Sunnysideup\SearchSimpleSmart\Core;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
+use SilverStripe\Core\Convert;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
@@ -12,6 +13,7 @@ use SilverStripe\ORM\DataList;
 use SilverStripe\Security\Permission;
 use SilverStripe\SiteConfig\SiteConfig;
 use Sunnysideup\SearchSimpleSmart\Abstractions\SearchEngineCoreMachineProvider;
+use Sunnysideup\SearchSimpleSmart\Abstractions\SearchEngineFilterForDescriptor;
 use Sunnysideup\SearchSimpleSmart\Abstractions\SearchEngineSearchEngineProvider;
 use Sunnysideup\SearchSimpleSmart\Abstractions\SearchEngineSortByDescriptor;
 use Sunnysideup\SearchSimpleSmart\Api\FasterIDLists;
@@ -365,6 +367,17 @@ class SearchEngineCoreSearchMachine implements SearchEngineCoreMachineProvider
             $this->sortProvider = $sortProvider;
         }
 
+        // class names can come straight from the request (e.g. ?SortBy=...), so only ever accept real providers.
+        foreach (array_keys($this->filterProviders) as $filterClassName) {
+            if (! self::is_valid_provider_class((string) $filterClassName, SearchEngineFilterForDescriptor::class)) {
+                unset($this->filterProviders[$filterClassName]);
+            }
+        }
+
+        if ($this->sortProvider && ! self::is_valid_provider_class((string) $this->sortProvider, SearchEngineSortByDescriptor::class)) {
+            $this->sortProvider = SearchEngineSortByRelevance::class;
+        }
+
         if (! empty($sortProviderValues)) {
             $this->sortProviderValues = $sortProviderValues;
         }
@@ -386,11 +399,29 @@ class SearchEngineCoreSearchMachine implements SearchEngineCoreMachineProvider
         $this->listOfIDsCustomAsArray = $this->searchRecord->getListOfIDs('CUSTOM');
     }
 
+    /**
+     * Class names for filters and sorters may be derived from user input,
+     * so only a real subclass of the expected base class is acceptable.
+     */
+    public static function is_valid_provider_class(string $className, string $baseClass): bool
+    {
+        return preg_match('/^\\\\?[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/', $className) === 1
+            && is_subclass_of($className, $baseClass);
+    }
+
+    protected function assertValidProviderClass(string $className, string $baseClass): void
+    {
+        if (! self::is_valid_provider_class($className, $baseClass)) {
+            throw new \InvalidArgumentException('Invalid class for search provider, it must extend ' . $baseClass);
+        }
+    }
+
     protected function runCreateFilters()
     {
         if (is_array($this->filterProviders) && count($this->filterProviders)) {
             foreach ($this->filterProviders as $filterClassName => $filterValues) {
                 $filterClassName = (string) $filterClassName;
+                $this->assertValidProviderClass($filterClassName, SearchEngineFilterForDescriptor::class);
                 $this->filterObjects[$filterClassName] = $filterClassName::create($this->debug)
                     ->setFilterValues($filterValues)
                 ;
@@ -498,6 +529,7 @@ class SearchEngineCoreSearchMachine implements SearchEngineCoreMachineProvider
         if ($this->sortProvider) {
             $this->nameForSortProvider = $this->sortProvider;
             $sorterClassName = $this->sortProvider;
+            $this->assertValidProviderClass($sorterClassName, SearchEngineSortByDescriptor::class);
             $this->sortProviderObject = $sorterClassName::create($this->debug);
             $this->hasCustomSort = $this->sortProviderObject->hasCustomSort($this->sortProviderValues);
             $this->sortArray = $this->sortProviderObject->getSqlSortArray($this->sortProviderValues);
@@ -621,11 +653,11 @@ class SearchEngineCoreSearchMachine implements SearchEngineCoreMachineProvider
         $this->debugArray[] = 'Object Count: ' . SearchEngineDataObject::get()->count();
         $this->debugArray[] = 'Keyword Count: ' . SearchEngineKeyword::get()->count();
         $this->debugArray[] = '---------------- Data Provided --------------';
-        $this->debugArray[] = 'Filters: <pre>' . print_r(array_keys($this->filterProviders), 1) . '</pre>';
-        $this->debugArray[] = 'Sorters: <pre>' . print_r($this->sortProvider, 1) . '</pre>';
-        $this->debugArray[] = 'Phrase Entered: <pre>' . print_r($this->searchRecord->Phrase, 1) . '</pre>';
-        $this->debugArray[] = 'Cleaned Searched: <pre>' . print_r($this->searchRecord->FinalPhrase, 1) . '</pre>';
-        $this->debugArray[] = 'Keywords SQL (excludes keywords that are not in index): <pre> (' . implode(') AND (', $this->keywordArray) . ')</pre>';
+        $this->debugArray[] = 'Filters: <pre>' . Convert::raw2xml(print_r(array_keys($this->filterProviders), true)) . '</pre>';
+        $this->debugArray[] = 'Sorters: <pre>' . Convert::raw2xml(print_r($this->sortProvider, true)) . '</pre>';
+        $this->debugArray[] = 'Phrase Entered: <pre>' . Convert::raw2xml(print_r($this->searchRecord->Phrase, true)) . '</pre>';
+        $this->debugArray[] = 'Cleaned Searched: <pre>' . Convert::raw2xml(print_r($this->searchRecord->FinalPhrase, true)) . '</pre>';
+        $this->debugArray[] = 'Keywords SQL (excludes keywords that are not in index): <pre> (' . Convert::raw2xml(implode(') AND (', $this->keywordArray)) . ')</pre>';
         $this->debugArray[] = '---------------- Filters --------------';
         $this->debugArray[] = 'STEP 1: RAW Filter ' . $this->filter1;
         $this->debugArray[] = '... RAW matches ' . $this->matches1;

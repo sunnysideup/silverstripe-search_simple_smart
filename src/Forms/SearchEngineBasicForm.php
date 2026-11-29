@@ -152,7 +152,7 @@ class SearchEngineBasicForm extends Form
      */
     public function __construct($controller, $name)
     {
-        if (isset($_GET['SearchEngineKeywords'])) {
+        if (isset($_GET['SearchEngineKeywords']) && is_string($_GET['SearchEngineKeywords'])) {
             $this->keywords = $_GET['SearchEngineKeywords'];
         }
 
@@ -316,6 +316,9 @@ class SearchEngineBasicForm extends Form
         $sortBy = $this->SortByProvider();
         if ($sortBy && count($sortBy) > 1) {
             $default = $_GET['SortBy'] ?? key($sortBy);
+            if (! is_string($default) || ! isset($sortBy[$default])) {
+                $default = key($sortBy);
+            }
             if ($this->includeSort) {
                 $this->Fields()->insertAfter(
                     //TextField::create('SortBy', _t("SearchEngineBasicForm.SORT_BY", "Sort by ..."), $sortBy, $default),
@@ -338,6 +341,9 @@ class SearchEngineBasicForm extends Form
         $filterFor = $this->FilterForProvider();
         if ($filterFor && count($filterFor) > 1 && $this->includeFilter) {
             $defaults = $_GET['FilterFor'] ?? [];
+            if (! is_array($defaults)) {
+                $defaults = [];
+            }
             $this->Fields()->insertAfter(
                 'SortBy',
                 CheckboxSetField::create('FilterFor', _t('SearchEngineBasicForm.FILTER_FOR', 'Filter for ...'), $filterFor)->setDefaultItems($defaults)
@@ -436,7 +442,7 @@ class SearchEngineBasicForm extends Form
         }
 
         $arrayData = ArrayData::create([
-            'SearchedFor' => Convert::raw2xml($data['SearchEngineKeywords']),
+            'SearchedFor' => Convert::raw2xml(is_string($data['SearchEngineKeywords'] ?? null) ? $data['SearchEngineKeywords'] : ''),
             'Results' => $resultsPaginated,
             'ResultsGrouped' => GroupedList::create($resultsPaginated),
             'Count' => $count,
@@ -461,20 +467,27 @@ class SearchEngineBasicForm extends Form
         //filter for is an array!
         $filterForArray = [];
         $this->setLimitToZero = false;
-        if (isset($data['FilterFor'])) {
+        // class names from the request are never trusted: only genuine filter / sort providers are accepted.
+        if (isset($data['FilterFor']) && is_array($data['FilterFor'])) {
             foreach (array_keys($data['FilterFor']) as $filterForClass) {
-                $filterForArray[$filterForClass] = $filterForClass;
+                $filterForClass = (string) $filterForClass;
+                if (SearchEngineCoreSearchMachine::is_valid_provider_class($filterForClass, SearchEngineFilterForDescriptor::class)) {
+                    $filterForArray[$filterForClass] = $filterForClass;
+                }
             }
         }
 
-        $sortBy = (! empty($data['SortBy']) && class_exists($data['SortBy']) ? $data['SortBy'] : '');
+        $sortBy = '';
+        if (! empty($data['SortBy']) && is_string($data['SortBy']) && SearchEngineCoreSearchMachine::is_valid_provider_class($data['SortBy'], SearchEngineSortByDescriptor::class)) {
+            $sortBy = $data['SortBy'];
+        }
         $this->start = (isset($_GET['start']) ? (int) $_GET['start'] : 0);
         if ($this->totalNumberOfItemsToReturn && $this->totalNumberOfItemsToReturn < $this->start) {
             //$results = SearchEngineDataObject::get()->filter("ID", -1);
             $this->setLimitToZero = true;
         } else {
             $results = $searchMachine->run(
-                $data['SearchEngineKeywords'],
+                is_string($data['SearchEngineKeywords'] ?? null) ? $data['SearchEngineKeywords'] : '',
                 $filterForArray,
                 $sortBy
             );

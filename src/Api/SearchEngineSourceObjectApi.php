@@ -9,6 +9,10 @@ use SilverStripe\Core\Flushable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBField;
+use SilverStripe\ORM\FieldType\DBHTMLText;
+use SilverStripe\ORM\FieldType\DBHTMLVarchar;
+use SilverStripe\ORM\FieldType\DBText;
+use SilverStripe\ORM\FieldType\DBVarchar;
 use SilverStripe\ORM\FieldType\DBString;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineDataObject;
 use Sunnysideup\SearchSimpleSmart\Model\SearchEngineKeyword;
@@ -252,7 +256,12 @@ class SearchEngineSourceObjectApi implements Flushable
             }
 
             if ($templateRender) {
-                $templateRender = unserialize($templateRender);
+                // the cache only ever holds a rendered DBField: do not allow any other class
+                $templateRender = unserialize((string) $templateRender, ['allowed_classes' => [DBField::class, DBHTMLText::class, DBHTMLVarchar::class, DBText::class, DBVarchar::class]]);
+                if (! $templateRender instanceof DBField) {
+                    $templateRender = $sourceObject->renderWith($arrayOfTemplates);
+                    $cache->set($cacheKey, serialize($templateRender));
+                }
             } else {
                 $templateRender = $sourceObject->renderWith($arrayOfTemplates);
                 $cache->set($cacheKey, serialize($templateRender));

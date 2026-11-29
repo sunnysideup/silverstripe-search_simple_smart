@@ -87,6 +87,9 @@ class SearchEngineContentControllerExtension extends Extension
     public function SearchEngineKeywordsPhrase()
     {
         $val = $_GET['SearchEngineKeywords'] ?? '';
+        if (! is_string($val)) {
+            $val = '';
+        }
 
         return DBField::create_field('Varchar', $val);
     }
