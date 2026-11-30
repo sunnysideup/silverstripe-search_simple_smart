@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\SearchSimpleSmart\Core;
 
+use InvalidArgumentException;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
@@ -412,7 +413,7 @@ class SearchEngineCoreSearchMachine implements SearchEngineCoreMachineProvider
     protected function assertValidProviderClass(string $className, string $baseClass): void
     {
         if (! self::is_valid_provider_class($className, $baseClass)) {
-            throw new \InvalidArgumentException('Invalid class for search provider, it must extend ' . $baseClass);
+            throw new InvalidArgumentException('Invalid class for search provider, it must extend ' . $baseClass);
         }
     }
 
