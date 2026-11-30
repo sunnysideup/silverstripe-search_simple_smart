@@ -24,7 +24,8 @@
   "require": {
     "silverstripe/recipe-cms": "^6",
     "wamania/php-stemmer": "^4",
-    "silverstripe/textextraction": "^5"
+    "silverstripe/textextraction": "^5",
+    "silverstripe/framework": "^6.3.10"
   },
   "autoload": {
     "psr-4": {
