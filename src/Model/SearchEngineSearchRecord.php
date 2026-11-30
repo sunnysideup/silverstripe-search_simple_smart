@@ -415,13 +415,13 @@ class SearchEngineSearchRecord extends DataObject implements Flushable
                 if ($length < 2) {
                     //do nothing
                 } elseif ($length < 4) {
-                    $whereArray[] = '"Keyword" = \'' . $innerKeyword . "'";
+                    $whereArray[] = '"Keyword" = \'' . Convert::raw2sql($innerKeyword) . "'";
                 } else {
                     if ($stem && $stem !== $keyword) {
-                        $whereArray[] = "\"Keyword\" LIKE '" . $stem . "%'";
+                        $whereArray[] = "\"Keyword\" LIKE '" . Convert::raw2sql($stem) . "%'";
                     }
 
-                    $whereArray[] = "\"Keyword\" LIKE '" . $innerKeyword . "%'";
+                    $whereArray[] = "\"Keyword\" LIKE '" . Convert::raw2sql($innerKeyword) . "%'";
                 }
             }
 
