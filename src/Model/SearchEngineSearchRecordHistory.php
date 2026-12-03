@@ -6,6 +6,7 @@ use Override;
 use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Validation\ValidationException;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
@@ -19,6 +20,8 @@ use Sunnysideup\SearchSimpleSmart\Admin\SearchEngineAdmin;
 class SearchEngineSearchRecordHistory extends DataObject
 {
     protected static $_latest_search_cache;
+
+    private bool $writesDisabled = false;
 
     private static $minutes_to_keep_search_as_one_search_for_user = 20;
 
@@ -209,6 +212,14 @@ class SearchEngineSearchRecordHistory extends DataObject
         return null;
     }
 
+    #[Override]
+    public function write($showDebug = false, $forceInsert = false, $forceWrite = false, $writeComponents = false, bool $skipValidation = false) {
+        if ($this->writesDisabled) {
+            return 0;
+        }
+        return parent::write($showDebug, $forceInsert, $forceWrite, $writeComponents, $skipValidation);
+    }
+
     public static function get_latest_search($searchEngineSearchRecord = null): SearchEngineSearchRecordHistory
     {
         if (null === self::$_latest_search_cache) {
@@ -234,7 +245,13 @@ class SearchEngineSearchRecordHistory extends DataObject
                 ->first();
             if (! self::$_latest_search_cache) {
                 self::$_latest_search_cache = SearchEngineSearchRecordHistory::create($fieldArray);
-                self::$_latest_search_cache->write();
+                try {
+                    self::$_latest_search_cache->write();
+                } catch (ValidationException) {
+                    // some AI bots or whatever send a very long search phrase that fails validation
+                    // disable writing such a record to prevent excessive error logs
+                    self::$_latest_search_cache->writesDisabled = true;
+                }
             }
         }
 

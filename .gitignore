@@ -1,1 +1,8 @@
 .agents/
+.vscode/
+vendor/
+public/
+node_modules/
+
+composer.lock
+.phpunit.cache/
